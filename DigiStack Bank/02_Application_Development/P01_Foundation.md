@@ -607,7 +607,50 @@ Sprint Deliverable: SSL enabled end-to-end (browser→IHS→plugin→AppServer�
 mTLS configured on at least one internal hop; cert expiry/renewal process
 documented and tested once.
 
-Version 12.5 — Customer Onboarding & Registry-Based Login
+
+
+Version 13 — Reports & JVM Heap Tuning
+-------------------------------------------
+WebSphere Topic: JVM heap management, large-object generation, thread pool
+tuning, GC/PMI monitoring, OutOfMemory prevention.
+
+Minimum App: One Transaction Report — dump all rows from the transaction log
+(from v3's Deposit/Withdraw activity) as a large PDF/CSV, multi-thousand
+synthetic rows, big enough to stress the heap. No Daily/Customer/Audit/Login
+report variants.
+
+Topics Covered: JVM Heap Management, Heap Sizing, Large Report Generation,
+Thread Pool Tuning, Performance Monitoring, GC, Memory Analysis.
+
+Sprint Deliverable: Report generates without OutOfMemoryError on a large
+synthetic dataset; JVM heap tuned and improvement verified via PMI/GC logs
+before/after.
+
+Capacity Engineering Drill (added)
+--------------------------------------
+Beyond the single-report OOM fix above, this version also runs a
+structured capacity exercise against the whole v13 stack:
+
+- JMeter test plan ramped 50 → 200 → 500 concurrent users against the
+  Report endpoint and existing Deposit/Withdraw paths; baseline
+  throughput, p95 latency, and error rate captured at each step, with
+  nmon/GC logs/PMI counters watched live.
+- Tuning cycle, one lever at a time with a re-test after each: heap
+  size, GC policy, WebContainer thread pool, DS pool size — same knobs
+  as the OOM fix above, but now measured under sustained load rather
+  than a single large report.
+- Breaking point found deliberately (push past the last stable ramp
+  step); a heap dump/thread dump captured mid-failure and analyzed to
+  confirm what actually broke first (CPU, heap, or connection pool).
+- One-page capacity report produced: baseline vs tuned numbers, resource
+  usage at target load, headroom remaining, and the specific
+  scale-out trigger (e.g. "add a cluster member at X req/sec").
+- Standup rehearsal: a 3-minute spoken summary ("changed Y, improved Z
+  by N%") is recorded/written, plus prepared answers to "prove we need
+  4 more vCPUs" and "what breaks first — CPU, heap, or connections?" —
+  this is the artifact, not the tuning itself; managers buy numbers.
+
+Version 14 — Customer Onboarding & Registry-Based Login
 ---------------------------------------------------------
 WebSphere Topic: Programmatic container authentication (request.login),
 identity provisioning to the file-based federated repository,
@@ -677,48 +720,7 @@ Customer (403, role enforcement not UI hiding). A duplicate username or
 email leaves no partial rows in the registry or the database. An
 onboarded customer's `users` row holds no password data.
 
-Version 13 — Reports & JVM Heap Tuning
--------------------------------------------
-WebSphere Topic: JVM heap management, large-object generation, thread pool
-tuning, GC/PMI monitoring, OutOfMemory prevention.
-
-Minimum App: One Transaction Report — dump all rows from the transaction log
-(from v3's Deposit/Withdraw activity) as a large PDF/CSV, multi-thousand
-synthetic rows, big enough to stress the heap. No Daily/Customer/Audit/Login
-report variants.
-
-Topics Covered: JVM Heap Management, Heap Sizing, Large Report Generation,
-Thread Pool Tuning, Performance Monitoring, GC, Memory Analysis.
-
-Sprint Deliverable: Report generates without OutOfMemoryError on a large
-synthetic dataset; JVM heap tuned and improvement verified via PMI/GC logs
-before/after.
-
-Capacity Engineering Drill (added)
---------------------------------------
-Beyond the single-report OOM fix above, this version also runs a
-structured capacity exercise against the whole v13 stack:
-
-- JMeter test plan ramped 50 → 200 → 500 concurrent users against the
-  Report endpoint and existing Deposit/Withdraw paths; baseline
-  throughput, p95 latency, and error rate captured at each step, with
-  nmon/GC logs/PMI counters watched live.
-- Tuning cycle, one lever at a time with a re-test after each: heap
-  size, GC policy, WebContainer thread pool, DS pool size — same knobs
-  as the OOM fix above, but now measured under sustained load rather
-  than a single large report.
-- Breaking point found deliberately (push past the last stable ramp
-  step); a heap dump/thread dump captured mid-failure and analyzed to
-  confirm what actually broke first (CPU, heap, or connection pool).
-- One-page capacity report produced: baseline vs tuned numbers, resource
-  usage at target load, headroom remaining, and the specific
-  scale-out trigger (e.g. "add a cluster member at X req/sec").
-- Standup rehearsal: a 3-minute spoken summary ("changed Y, improved Z
-  by N%") is recorded/written, plus prepared answers to "prove we need
-  4 more vCPUs" and "what breaks first — CPU, heap, or connections?" —
-  this is the artifact, not the tuning itself; managers buy numbers.
-
-Version 14 — wsadmin Jython Toolkit & Troubleshooting
+Version 14.5 — wsadmin Jython Toolkit & Troubleshooting
 ----------------------------------------------------------
 WebSphere Topic: wsadmin scripting (AdminControl, AdminConfig, AdminApp,
 AdminTask), thread/heap dump analysis, log & trace subsystems, JVM tuning.
