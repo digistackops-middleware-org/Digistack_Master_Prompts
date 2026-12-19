@@ -1,4 +1,4 @@
-# P01 — Foundation: Consolidated Sprint Plan (Versions 1-4, 4.5, 5-8, 8.5, 9, 10-12, 12.5, 13-14, 14.5)
+# P01 — Foundation: Consolidated Sprint Plan (Versions 1-4, 4.5, 5-8, 8.5, 9, 10-12, 12.5, 13-14)
 
 **Part:** P01 — Foundation
 **Status:** 🔓 In Progress — v1–v9 signed off (v1–v4.5 sign-off rows still to be back-filled in Progress_Log.md); next: v10 Sprint 1
@@ -1344,42 +1344,41 @@ correctness gap.
 
 ---
 
-# Version 13 — Notifications (JavaMail / JNDI Mail Session)
+# Version 13 — Reports & JVM Heap Tuning
 
 ## Version Overview
-**Objective:** Configure JavaMail via JNDI Mail Session; trigger a real email on Withdraw.
-**Business Scope:** One trigger point — successful Withdraw sends one email. No SMS/push/multi-channel matrix.
-**WebSphere Focus:** JavaMail, SMTP Configuration, Resource Environment Entries, JNDI Mail Session, External Resource Configuration, Logging/Troubleshooting Mail Delivery.
-**Expected Outcome:** Mail Session configured; Withdraw triggers real delivered email; delivery failure visible in logs when deliberately misconfigured.
+**Objective:** Generate a large Transaction Report to stress the JVM heap; tune and prove improvement via PMI/GC monitoring.
+**Business Scope:** One Transaction Report — multi-thousand synthetic rows, PDF/CSV dump. No Daily/Customer/Audit/Login variants.
+**WebSphere Focus:** JVM Heap Management, Heap Sizing, Large Report Generation, Thread Pool Tuning, Performance Monitoring, GC, Memory Analysis.
+**Expected Outcome:** Report generates without OOM on a large dataset; JVM heap tuned, improvement verified via before/after PMI/GC logs.
 **Prerequisites:** P01 v12.5 signed off.
-**Note:** Fund Transfer doesn't exist yet (deferred to P02) — Withdraw is the trigger point here.
+**Note:** v14 (wsadmin Jython Toolkit & Troubleshooting) follows; P01 consolidation is triggered after v14 sign-off.
 
 ### Sprint 1
-**Goal:** Configure an SMTP resource and JNDI Mail Session.
-**Learning Objective:** JNDI Mail Session as external-resource configuration (mirrors v7's DataSource pattern).
-**WebSphere Admin:** Configure Mail Provider/SMTP host; create `mail/BankMailSession`. SMTP credentials externalized the same way as v7's JAAS Auth Alias — never hardcoded in config or code, per STD's Golden Rule and DBS01 §4.2's Connection & Credentials Standard.
-**Acceptance Criteria:** Test Connection confirms SMTP reachability; no plaintext SMTP credential found anywhere in config (grep-verified, same discipline as v7's negative test).
+**Goal:** Generate synthetic transaction data at scale.
+**App Dev:** DB: bulk-insert multi-thousand synthetic transaction rows.
+**Acceptance Criteria:** Multi-thousand rows confirmed present, documented row count/rationale.
 
 ### Sprint 2
-**Goal:** Configure a Resource Environment Entry for sender/recipient defaults.
-**WebSphere Admin:** Create Resource Environment Entry for sender address (`noreply@digistack.cloud`).
-**Acceptance Criteria:** Value resolves correctly via JNDI lookup.
+**Goal:** Build the Transaction Report generator (unoptimized first pass).
+**Business Features:** Transaction Report (PDF/CSV dump).
+**App Dev:** UI: "Generate Report" button. Backend: `ReportService` (naive, loads all rows into memory).
+**Acceptance Criteria:** Report generates on a small dataset.
 
 ### Sprint 3
-**Goal:** Build email-sending logic; wire it to successful Withdraw.
-**Business Features:** Withdraw triggers confirmation email.
-**App Dev:** Backend: `NotificationService.sendWithdrawEmail()` via JavaMail/JNDI, called from `AccountService.withdraw()`. UI: notification/alert bell icon on Dashboard header showing Withdraw email event count (per P01_Foundation.md v13 UI note; extended at P02 v15).
-**Acceptance Criteria:** Successful Withdraw triggers real, delivered email with correct details.
+**Goal:** Run the report against the full dataset; capture OOM/heap-pressure behavior.
+**WebSphere Admin:** Run at default heap settings; capture GC logs and PMI metrics (deliberately allowing OOM as the baseline).
+**Acceptance Criteria:** Heap pressure/OOM clearly captured — the "before" evidence.
 
 ### Sprint 4
-**Goal:** Deliberately misconfigure mail delivery; troubleshoot via logs.
-**WebSphere Admin:** Break SMTP config; trigger Withdraw, confirm failure visible/diagnosable in logs; restore, confirm recovery.
-**Acceptance Criteria:** Failure clearly logged, actionable; recovery confirmed.
+**Goal:** Tune JVM heap sizing per CAP01 §2.1's lab-adjusted table.
+**WebSphere Admin:** Apply CAP01 §2.1's lab-adjusted values (Xms=Xmx, fixed heap): Node1/App member (combined DMgr+Node1 VM) = 1 GB within its 3 GB VM; Node2/App member = 1.25 GB within its 2 GB VM. Re-run report, capture GC/PMI logs again.
+**Acceptance Criteria:** Report completes with no OOM; GC behavior measurably improved vs. Sprint 3 baseline.
 
 ### Sprint 5
-**Goal:** Package/deploy `digistack-bank-v13.ear` to the cluster.
-**WebSphere Admin:** Deploy to both members; confirm email trigger works from either.
-**Acceptance Criteria:** Email trigger works consistently cluster-wide.
+**Goal:** Package/deploy `digistack-bank-v13.ear`; tune thread pools for report load.
+**WebSphere Admin:** Deploy v13; review Web Container thread pool sizing under report load, adjust if needed.
+**Acceptance Criteria:** Report generation no longer degrades concurrent Login/Deposit/Withdraw responsiveness.
 
 ### Sprint 6
 **Goal:** Write and execute test cases for Version 13.
@@ -1405,86 +1404,19 @@ correctness gap.
 **Acceptance Criteria:** Fault injected, incident raised, RCA completed, environment restored to known-good state.
 **Enterprise Outcome:** Version 13 fault drill complete. Non-gating — does not block sign-off.
 
-**Version 13 Deliverables:** `digistack-bank-v13.ear`, SetupDoc-v13.md, TestCases-v13.md, FaultDrill-v13.md, SMTP Mail Provider/JNDI Mail Session/Resource Environment Entry.
-**Exit Criteria (target, not yet verified):** JNDI Mail Session operational; successful Withdraw delivers the expected email; deliberately broken SMTP configuration produces actionable logs; recovery verified; cluster-wide mail trigger tested; Smoke passed; Fault drill complete (Sprint 8, non-gating).
-**Lessons Learned:** JNDI Mail Session mirrors the DataSource externalization pattern; breaking a working integration is the fastest way to learn its failure mode.
-**Technical Debt:** Single channel (email only) — SMS/push explicitly out of scope for this Part.
-
----
-
-# Version 14 — Reports & JVM Heap Tuning
-
-## Version Overview
-**Objective:** Generate a large Transaction Report to stress the JVM heap; tune and prove improvement via PMI/GC monitoring.
-**Business Scope:** One Transaction Report — multi-thousand synthetic rows, PDF/CSV dump. No Daily/Customer/Audit/Login variants.
-**WebSphere Focus:** JVM Heap Management, Heap Sizing, Large Report Generation, Thread Pool Tuning, Performance Monitoring, GC, Memory Analysis.
-**Expected Outcome:** Report generates without OOM on a large dataset; JVM heap tuned, improvement verified via before/after PMI/GC logs.
-**Prerequisites:** P01 v13 signed off.
-**Note:** v14.5 (wsadmin Jython Toolkit & Troubleshooting) follows; P01 consolidation is triggered after v14.5 sign-off.
-
-### Sprint 1
-**Goal:** Generate synthetic transaction data at scale.
-**App Dev:** DB: bulk-insert multi-thousand synthetic transaction rows.
-**Acceptance Criteria:** Multi-thousand rows confirmed present, documented row count/rationale.
-
-### Sprint 2
-**Goal:** Build the Transaction Report generator (unoptimized first pass).
-**Business Features:** Transaction Report (PDF/CSV dump).
-**App Dev:** UI: "Generate Report" button. Backend: `ReportService` (naive, loads all rows into memory).
-**Acceptance Criteria:** Report generates on a small dataset.
-
-### Sprint 3
-**Goal:** Run the report against the full dataset; capture OOM/heap-pressure behavior.
-**WebSphere Admin:** Run at default heap settings; capture GC logs and PMI metrics (deliberately allowing OOM as the baseline).
-**Acceptance Criteria:** Heap pressure/OOM clearly captured — the "before" evidence.
-
-### Sprint 4
-**Goal:** Tune JVM heap sizing per CAP01 §2.1's lab-adjusted table.
-**WebSphere Admin:** Apply CAP01 §2.1's lab-adjusted values (Xms=Xmx, fixed heap): Node1/App member (combined DMgr+Node1 VM) = 1 GB within its 3 GB VM; Node2/App member = 1.25 GB within its 2 GB VM. Re-run report, capture GC/PMI logs again.
-**Acceptance Criteria:** Report completes with no OOM; GC behavior measurably improved vs. Sprint 3 baseline.
-
-### Sprint 5
-**Goal:** Package/deploy `digistack-bank-v14.ear`; tune thread pools for report load.
-**WebSphere Admin:** Deploy v14; review Web Container thread pool sizing under report load, adjust if needed.
-**Acceptance Criteria:** Report generation no longer degrades concurrent Login/Deposit/Withdraw responsiveness.
-
-### Sprint 6
-**Goal:** Write and execute test cases for Version 14.
-**Learning Objective:** Test Case discipline (TCS01/TCS02).
-**Deliverables:** TestCases-v14.md (including TP01 Pipeline Results section).
-**WebSphere Admin:** Execute TP01_Test_Pipeline.md stages 1–5 (DEV → SIT → UAT → PRE-PROD → PROD) and record every stage in the "TP01 Pipeline Results — v14" table.
-**Acceptance Criteria:** All Critical/High test cases pass per TCS01 §2.7; all TP01 pipeline stages Pass (Critical/High) per TP01 R3.
-**Enterprise Outcome:** Version 14 test coverage complete.
-
-### Sprint 7
-**Goal:** Sign off Version 14.
-**Learning Objective:** SetupDoc discipline (SDD01).
-**WebSphere Admin:** Capture backupConfig baseline; final smoke test.
-**Deliverables:** SetupDoc-v14.md.
-**Acceptance Criteria:** SetupDoc complete and followed start to finish; backupConfig captured; smoke test passes.
-**Enterprise Outcome:** Version 14 signed off.
-
-### Sprint 8
-**Goal:** Fault Injection + Incident Simulation for Version 14.
-**Learning Objective:** Real fault diagnosis against a live broken environment (PIS01/FIS01).
-**WebSphere Admin:** Phase 1 — inject a realistic fault tied to this version's topic. Phase 2 — incident ticket raised from real symptoms. Phase 3 — investigate live, perform RCA, restore environment.
-**Deliverables:** FaultDrill-v14.md.
-**Acceptance Criteria:** Fault injected, incident raised, RCA completed, environment restored to known-good state.
-**Enterprise Outcome:** Version 14 fault drill complete. Non-gating — does not block sign-off.
-
-**Version 14 Deliverables:** `digistack-bank-v14.ear`, SetupDoc-v14.md, TestCases-v14.md, FaultDrill-v14.md, tuned JVM heap/thread pool config.
+**Version 13 Deliverables:** `digistack-bank-v13.ear`, SetupDoc-v13.md, TestCases-v13.md, FaultDrill-v13.md, tuned JVM heap/thread pool config.
 **Exit Criteria (target, not yet verified):** Multi-thousand-row Transaction Report generates successfully; baseline heap pressure/OOM captured; JVM Xms/Xmx tuning applied; GC/PMI comparison shows improvement; Web Container thread-pool behavior under report load validated; Smoke passed; Fault drill complete (Sprint 8, non-gating).
 **Lessons Learned:** Reproducing a real performance problem before tuning validates the fix against evidence, not a guess.
 **Technical Debt:** None.
 
 ---
 
-# Version 14.5 — wsadmin Jython Toolkit & Troubleshooting
+# Version 14 — wsadmin Jython Toolkit & Troubleshooting
 
 ## Version Overview
 **Objective:** Build a reusable, properties-driven wsadmin Jython
 automation toolkit and prove diagnostic fluency (thread/heap dumps, log/
-trace, JVM tuning) against the existing v1–v14 deployment.
+trace, JVM tuning) against the existing v1–v13 deployment.
 **Business Scope:** Zero new functionality — pure ops/automation surface
 over the existing app.
 **WebSphere Focus:** AdminControl/AdminConfig/AdminApp/AdminTask,
@@ -1495,12 +1427,12 @@ comparison, WebContainer thread pool tuning.
 undeploy, pool changes, transaction timeout changes) driven entirely by
 an external properties file; one memory leak identified end-to-end; one
 OOM/thread-exhaustion scenario captured and resolved.
-**Prerequisites:** P01 v14 signed off (v8.5's transaction timeout settings
+**Prerequisites:** P01 v13 signed off (v8.5's transaction timeout settings
 are reused as one of the toolkit's scripted actions).
-**Note (moved 2026-09-30):** Relocated from v9.5 to v14.5 — v10–v14 are
+**Note (moved 2026-09-30):** Relocated from v9.5 to v14 — v10–v13 are
 configured manually first (Admin Console + single wsadmin commands); this
 version packages those known commands into automation. Sprint 5 reuses
-v14's heap/GC baselines instead of re-creating them.
+v13's heap/GC baselines instead of re-creating them.
 
 ### Sprint 1
 **Goal:** Build the properties-file-driven `wasOps.py` skeleton
@@ -1545,38 +1477,38 @@ WebContainer thread pool exhaustion and resolve via sizing.
 tuning; GC policy comparison documented.
 
 ### Sprint 6
-**Goal:** Write and execute test cases for Version 14.5.
-**Deliverables:** TestCases-v14.5.md (including TP01 Pipeline Results).
+**Goal:** Write and execute test cases for Version 14.
+**Deliverables:** TestCases-v14.md (including TP01 Pipeline Results).
 **WebSphere Admin:** Execute TP01_Test_Pipeline.md stages 1–5.
 **Acceptance Criteria:** All Critical/High test cases pass; all TP01
 stages Pass.
-**Enterprise Outcome:** Version 14.5 test coverage complete.
+**Enterprise Outcome:** Version 14 test coverage complete.
 
 ### Sprint 7
-**Goal:** Sign off Version 14.5.
+**Goal:** Sign off Version 14.
 **WebSphere Admin:** Capture backupConfig baseline; final smoke test.
-**Deliverables:** SetupDoc-v14.5.md, `wasOps.py` (committed toolkit).
+**Deliverables:** SetupDoc-v14.md, `wasOps.py` (committed toolkit).
 **Acceptance Criteria:** SetupDoc complete; toolkit runs clean against a
 second environment; smoke test passes.
-**Enterprise Outcome:** Version 14.5 signed off.
+**Enterprise Outcome:** Version 14 signed off.
 
 ### Sprint 8
 **Goal:** Fault Injection + Incident Simulation.
 **WebSphere Admin:** Phase 1 — inject an OOM or stuck-thread fault. Phase
 2 — incident ticket raised from real symptoms. Phase 3 — diagnose live
 using the toolkit and dump-analysis skills from Sprints 3–5, RCA, restore.
-**Deliverables:** FaultDrill-v14.5.md.
+**Deliverables:** FaultDrill-v14.md.
 **Acceptance Criteria:** Fault diagnosed using the toolkit itself (not ad
 hoc commands); RCA completed; environment restored.
-**Enterprise Outcome:** Version 14.5 fault drill complete. Non-gating.
+**Enterprise Outcome:** Version 14 fault drill complete. Non-gating.
 
-**Version 14.5 Deliverables:** `wasOps.py`, SetupDoc-v14.5.md,
-TestCases-v14.5.md, FaultDrill-v14.5.md.
+**Version 14 Deliverables:** `wasOps.py`, SetupDoc-v14.md,
+TestCases-v14.md, FaultDrill-v14.md.
 **Exit Criteria (target, not yet verified):** Toolkit functional and
 properties-driven; leak identified; OOM/thread exhaustion resolved; fault
 drill complete (non-gating).
 **Lessons Learned:** A dump is only useful if you already know what
-"normal" looks like — v14's heap/GC baselines are the
+"normal" looks like — v13's heap/GC baselines are the
 reference for reading the dumps captured here.
 **Technical Debt:** None new — P01 closes clean.
 
@@ -1586,9 +1518,9 @@ reference for reading the dumps captured here.
 
 ## P01 — Foundation: Planned Application State (once complete)
 
-**Modules:** Home, Login/Logout, Balance, Deposit, Withdraw, Freeze/Unfreeze, one Transaction Report, one Withdraw email.
+**Modules:** Home, Login/Logout, Balance, Deposit, Withdraw, Freeze/Unfreeze, one Transaction Report.
 
-**Infrastructure:** DMGR, Node, Cluster, DataSource, JNDI, IHS (incl. custom 404/500), SSL (end-to-end, mTLS on one hop), Security (roles/registry), JVM (heap-tuned), Mail (JNDI Mail Session), Reports, XA Transaction Service (2PC/recovery, tranlog — v8.5), wsadmin Jython Toolkit (wasOps.py, properties-driven — v14.5).
+**Infrastructure:** DMGR, Node, Cluster, DataSource, JNDI, IHS (incl. custom 404/500), SSL (end-to-end, mTLS on one hop), Security (roles/registry), JVM (heap-tuned), Reports, XA Transaction Service (2PC/recovery, tranlog — v8.5), wsadmin Jython Toolkit (wasOps.py, properties-driven — v14).
 
 **Technical Debt Plan (introduced and resolved within P01, per schedule):**
 | Debt Introduced At | Planned Resolution At | Item |
@@ -1601,7 +1533,7 @@ reference for reading the dumps captured here.
 | v6 | v10 | Freeze/Unfreeze open access → role-gated |
 | v11 | v12 | Web-tier-only SSL → end-to-end SSL/mTLS |
 
-**Planned Hand-off to P02:** Once complete, this same small app + cluster + IHS + SSL + security domain + DataSource + mail session becomes the foundation P02 will build JMS, Web Services, deeper security, monitoring, IBM MQ, and load balancing on top of — still one EAR until the CBS split in P03.
+**Planned Hand-off to P02:** Once complete, this same small app + cluster + IHS + SSL + security domain + DataSource becomes the foundation P02 will build JMS, Web Services, deeper security, monitoring, IBM MQ, and load balancing on top of — still one EAR until the CBS split in P03.
 
 ---
 
@@ -1610,3 +1542,5 @@ reference for reading the dumps captured here.
 *Correction (2026-07-28 cross-file audit): Version 1's Prerequisites line previously listed "WebSphere ND = 9.0.5.28 installed (per STD)" — this matched a since-reverted STD version-pin edit that had prematurely claimed an actual install before any Sprint work existed. Updated to reference STD's then-current placeholder pin (9.0.3, unconfirmed), consistent with Sprint 1's own goal of provisioning and validating that install for the first time.*
 
 *Second update (2026-07-28, same day, later): the project owner has now explicitly chosen 9.0.5.28 as the intended target package (STD v1.6, SOE01 v1.5, same day) ahead of Sprint 1 — a deliberate forward-looking decision, distinct from the earlier premature edit above (which falsely implied an install had already happened). The value above is updated to match, still explicitly marked "target/placeholder... to be confirmed during this Sprint" — Sprint 1's job is unchanged: provision the VM and validate the real install against this target.*
+
+*Renumbering note (2026-12-19): Original Version 13 (Notifications / JavaMail / JNDI Mail Session) was removed from P01. Former Version 14 (Reports & JVM Heap Tuning) is now Version 13; former Version 14.5 (wsadmin Jython Toolkit & Troubleshooting) is now Version 14. P01 now ends at v14.*
