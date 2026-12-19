@@ -11,7 +11,7 @@ ARCH01
 
 
 Exports:
-Versions 1-4, 4.5, 5-8, 8.5, 9, 10-12, 12.5, 13-14, 14.5 (18 versions total; v4.5 = Basic IHS Standalone Era; v8.5 = Transaction Service/XA Recovery; v12.5 = Customer Onboarding & Registry-Based Login; v14.5 = wsadmin Jython Toolkit & Troubleshooting)
+Versions 1-4, 4.5, 5-8, 8.5, 9, 10-12, 12.5, 13-14 (17 versions total; v4.5 = Basic IHS Standalone Era; v8.5 = Transaction Service/XA Recovery; v12.5 = Customer Onboarding & Registry-Based Login; v14 = wsadmin Jython Toolkit & Troubleshooting)
 First EAR deployment
 Login/session
 Basic transactions
@@ -23,7 +23,6 @@ Session management
 Users/groups/security
 SSL end-to-end
 Customer onboarding / registry-based login
-Notifications
 Reports/JVM tuning
 
 Used By:
@@ -37,9 +36,9 @@ P02
 Used By Note (added 2026-08-25)
 --------------------------------
 P04 added to Used By: P04 v31 formally retires P02 v18's dashboard,
-whose underlying JVM/heap data traces back to this Part's v14 (JVM Heap
+whose underlying JVM/heap data traces back to this Part's v13 (JVM Heap
 Tuning) and v7 (Connection Pool Sizing) work; P04 v33 also names this
-Part's v14 thread-pool tuning topic explicitly when introducing
+Part's v13 thread-pool tuning topic explicitly when introducing
 WebSphere's distinct thread pools. Both are direct content
 dependencies on this Part, not just indirect ones through P02/P03.
 
@@ -70,10 +69,10 @@ Part-Start Architecture Diagram (generate first, before Version 1 work begins)
 --------------------------------------------------------------------------------
 Per 01_Architecture/README.md's Version-Start Diagram Check, generated once
 at the start of this Part — pruned to only the diagram files P01's versions
-(v1-v14.5, incl. v4.5 / v8.5 / v12.5 / v14.5 suffix slots) actually populate or extend. Files outside this tree stay
+(v1-v14, incl. v4.5 / v8.5 / v12.5 suffix slots) actually populate or extend. Files outside this tree stay
 untouched until a later Part's own start-of-Part diagram unlocks them.
 
-                 DIGISTACK BANK — P01 (v1-v14.5)
+                 DIGISTACK BANK — P01 (v1-v14)
                        |
        +---------------+---------------+
        |               |               |
@@ -662,8 +661,7 @@ service ID credentials externalized, never hardcoded.
 
 Scope Boundaries: Administrator performs onboarding (the Teller role does
 not exist until P03 v29). No self-registration, email verification or KYC
-(Aadhaar/PAN belongs to P03 v24). No welcome email (v13 may later send
-the username only). "Forgot Password?" stays unscoped. Registry and
+(Aadhaar/PAN belongs to P03 v24). No welcome email. "Forgot Password?" stays unscoped. Registry and
 database are two systems, so there is no single atomic commit; the
 compensating delete is the handling.
 
@@ -679,38 +677,7 @@ Customer (403, role enforcement not UI hiding). A duplicate username or
 email leaves no partial rows in the registry or the database. An
 onboarded customer's `users` row holds no password data.
 
-Version 13 — Notifications (JavaMail / JNDI Mail Session)
-------------------------------------------------------------
-WebSphere Topic: JavaMail, SMTP configuration, JNDI Mail Session, external
-resource configuration.
-
-Minimum App: One trigger point — a successful Withdraw sends one real email
-via a WAS Mail Session. No SMS, no push, no OTP, no multi-channel matrix.
-
-Note on Withdraw vs Fund Transfer: Fund Transfer doesn't exist yet in this
-Part (deferred to P02's business-module buildout) — Withdraw is the
-higher-risk/higher-value operation available now, so the trigger stays here.
-Once Fund Transfer exists (P02), that's the natural point for a second,
-more realistic transfer-notification email.
-
-Topics Covered: JavaMail, SMTP Configuration, Resource Environment Entries,
-JNDI Mail Session, External Resource Configuration, Logging/Troubleshooting
-Mail Delivery.
-
-Sprint Deliverable: WAS Mail Session configured via JNDI; a Withdraw
-triggers a real email delivered through configured SMTP; delivery failure
-visible in logs when deliberately misconfigured once, to prove
-troubleshooting.
-
-Dashboard UI Note (added 2026-08-24, activates fully at P02 v15)
-------------------------------------------------------------------
-A notification/alert bell icon is added to the Dashboard header here,
-initially showing a count for Withdraw email events (this version). It's
-a lightweight in-app list backed by the same trigger this version already
-fires — not a new notification engine. Extended at P02 v15 to include
-Fund Transfer confirmations once that feature exists.
-
-Version 14 — Reports & JVM Heap Tuning
+Version 13 — Reports & JVM Heap Tuning
 -------------------------------------------
 WebSphere Topic: JVM heap management, large-object generation, thread pool
 tuning, GC/PMI monitoring, OutOfMemory prevention.
@@ -730,7 +697,7 @@ before/after.
 Capacity Engineering Drill (added)
 --------------------------------------
 Beyond the single-report OOM fix above, this version also runs a
-structured capacity exercise against the whole v14 stack:
+structured capacity exercise against the whole v13 stack:
 
 - JMeter test plan ramped 50 → 200 → 500 concurrent users against the
   Report endpoint and existing Deposit/Withdraw paths; baseline
@@ -751,13 +718,13 @@ structured capacity exercise against the whole v14 stack:
   4 more vCPUs" and "what breaks first — CPU, heap, or connections?" —
   this is the artifact, not the tuning itself; managers buy numbers.
 
-Version 14.5 — wsadmin Jython Toolkit & Troubleshooting
+Version 14 — wsadmin Jython Toolkit & Troubleshooting
 ----------------------------------------------------------
 WebSphere Topic: wsadmin scripting (AdminControl, AdminConfig, AdminApp,
 AdminTask), thread/heap dump analysis, log & trace subsystems, JVM tuning.
 
 Minimum App: Zero new functionality. All work targets the existing
-DigiStack deployment (V1–V14) as the automation and diagnostic surface.
+DigiStack deployment (V1–V13) as the automation and diagnostic surface.
 
 Topics Covered: wsadmin Jython fundamentals across all four Admin objects;
 properties-file-driven scripts (no hardcoded environment values); thread
@@ -785,7 +752,7 @@ captured dumps and GC log comparisons, not from memorized theory.
 
 Completion Checklist
 ------------------------
-□ Final P01 EAR (digistack-bank-v14.ear — v14.5 adds no app functionality) running as a single EAR on WAS ND (no split yet)
+□ Final P01 EAR (digistack-bank-v13.ear — v14 adds no app functionality) running as a single EAR on WAS ND (no split yet)
 □ PostgreSQL connected via managed JNDI DataSource, no hardcoded credentials
 □ 2-member cluster operational, session replication/failover tested
 □ IHS installed, fronting cluster via plugin-cfg.xml
@@ -793,10 +760,9 @@ Completion Checklist
 □ Administrative security enabled — Customer/Administrator roles enforced
 □ Customer onboarding and registry-based login proven — request.login against the file registry; onboarded customer forced to change temporary password (v12.5)
 □ DMgr + federated nodes operational, wsadmin fluency demonstrated
-□ Email notification working via WAS Mail Session/JNDI
 □ Large report generates under tuned JVM heap without OOM
 □ XA transaction recovery proven — in-doubt transaction replayed correctly after server kill (v8.5)
-□ wsadmin Jython toolkit (wasOps.py) built and properties-driven; thread/heap dump analysis demonstrated (v14.5)
+□ wsadmin Jython toolkit (wasOps.py) built and properties-driven; thread/heap dump analysis demonstrated (v14)
 □ App itself stayed intentionally tiny — every other topic practiced on
   infrastructure around this same small app
 
@@ -804,17 +770,24 @@ Application State After P01
 -------------------------------
 Modules: Home, Login/Logout, Balance, Deposit, Withdraw, Freeze/Unfreeze,
 Onboard Customer, Change Password (v12.5),
-one Transaction Report, one Withdraw email.
+one Transaction Report.
 
 Infrastructure: DMGR, Node, Cluster, DataSource, JNDI, IHS (incl. custom
 404/500), SSL (end-to-end, mTLS on one hop), Security (roles/registry), JVM
-(heap-tuned), Mail (JNDI Mail Session), Reports, XA Transaction Service
+(heap-tuned), Reports, XA Transaction Service
 (2PC/recovery, tranlog — v8.5), wsadmin Jython Toolkit (wasOps.py,
-properties-driven — v14.5).
+properties-driven — v14).
 
 Carried Forward to P02
 ---------------------------
-Same small app + cluster + IHS + SSL + security domain + DataSource + mail
-session becomes the foundation P02 builds JMS, Web Services, deeper
+Same small app + cluster + IHS + SSL + security domain + DataSource
+becomes the foundation P02 builds JMS, Web Services, deeper
 security, monitoring, IBM MQ, and load balancing on top of — still one EAR
 until the CBS split in P03.
+
+Renumbering Note (2026-12-19)
+---------------------------------
+Original Version 13 (Notifications / JavaMail / JNDI Mail Session) was
+removed from P01. Former Version 14 (Reports & JVM Heap Tuning) is now
+Version 13; former Version 14.5 (wsadmin Jython Toolkit & Troubleshooting)
+is now Version 14. P01 now ends at v14.
