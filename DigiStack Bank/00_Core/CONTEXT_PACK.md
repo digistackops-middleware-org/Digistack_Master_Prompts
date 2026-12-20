@@ -221,7 +221,7 @@ JNDI resources:
                 jdbc/CBSDataSource     (P03 v23 onward — Oracle
                                         DIGISTACK_CBS, sole DB
                                         DataSource from v23)
-  Mail Session  mail/BankMailSession   (P01 v13)
+
   MQ resources  JNDI-bound — never hardcoded (P02 v19+)
 
 Credentials: NEVER hardcoded. Always externalized via JAAS Auth Alias.
@@ -384,7 +384,7 @@ in 01_Architecture/README.md and update anything now due BEFORE Sprint work.
 ## 01_Architecture Diagram Rule (addendum — Part-Start Whole-Picture View)
 At the start of every Part (P01, P02, P03, etc.), before Sprint work
 begins: read through ALL versions listed in that Part's roadmap file
-(e.g. P01_Foundation.md's full v1–v14 sequence, not just the next
+(e.g. P01_Foundation.md's full v1–v14.5 sequence, not just the next
 version due) to determine what the Part will build end-to-end. Then
 produce ONE whole-picture diagram for the Part using that full read:
 
@@ -459,12 +459,14 @@ not regenerated from scratch each time.
   v6   DMgr/federation/wsadmin           Freeze/Unfreeze
   v7   JDBC/DataSource/JNDI              Migrate to JNDI connection pool
   v8   IHS cluster era                   Regenerate plugin; static assets; 404/500
+  v8.5 Transaction service / XA recovery  Synthetic XA transfer test (no new banking feature)
   v9   Session management                Session timeout
   v10  Users/Groups/Roles                Gate Freeze/Unfreeze → Administrator only
   v11  SSL at web tier                   All pages → HTTPS
   v12  SSL end-to-end + mTLS             Full hop chain; mTLS on ≥1 internal hop
-  v13  JavaMail/JNDI Mail Session        Withdraw triggers email notification
-  v14  JVM heap tuning                   Transaction Report (heap stress)
+  v13  JVM heap tuning                   Transaction Report (heap stress)
+  v14  Customer onboarding, registry login  Onboard Customer + Change Password; request.login
+  v14.5 wsadmin Jython toolkit           wasOps.py; dump analysis (no new banking feature)
 
 ---
 

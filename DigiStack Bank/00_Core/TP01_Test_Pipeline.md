@@ -34,7 +34,7 @@ STAGE 2 — SIT / TEST
   ├─ API Tests (servlet endpoints / context root paths)
   ├─ Integration Tests (code connects to DB/WAS/JNDI after deployment)
   ├─ Database Tests (schema, constraints, migration + rollback scripts)
-  ├─ Middleware Tests (WAS config: DataSource, JNDI, Mail Session,
+  ├─ Middleware Tests (WAS config: DataSource, JNDI,
   │   plugin, security roles — whichever this version touched)
   ├─ End-to-End Tests (Browser→IHS→plugin→WAS→DB full chain)
   ├─ Negative Tests (invalid input, blocked actions, wrong role, 403/404/500)

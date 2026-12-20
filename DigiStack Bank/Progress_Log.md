@@ -20,7 +20,7 @@
 | # | Folder | Status | Last Completed Version | Next Version | Current Focus (AI Resume one-liner) |
 |---|---|---|---|---|---|
 | 00 | Core | 🔒 Frozen | — | — | — |
-| 02 | Application_Development | 🔓 In Progress | v12 (P01) | v12.5 (P01) | v12 (WAS SSL End-to-End) signed off 2026-10-09 — 36 test cases ([x] Critical + [x] High + [x] Medium pass), [x]/25 unit tests (TEST01). IHS plugin→WAS over HTTPS (plugin-key.kdb), SSL Repertoire DigiStackInternalSSL referenced by NodeDefaultSSLSettings + CellDefaultSSLSettings, mTLS on WAS→PostgreSQL hop (private CA digistack-ca, hostssl cert rules in pg_hba.conf, jdbc/BankDS ssl properties). Zero-downtime cert renewal (digistack-mtls-internal-hop.crt), CI01 §5.3 added. digistack-bank-v12.ear deployed. backupConfig: backup-v12-signoff.zip. Sprint 4 break: plugin KeyringLocation corrupted, diagnosed via http_plugin.log. Fault drill INC-v12-001: client key permissions on dsb-dmgr — member 1 lost DB connectivity, MTTD [x] / MTTR [x]. Next: v12.5 Sprint 1 (Customer Onboarding & Registry-Based Login, inserted 2026-10-09; v13 follows). dsb-dmgr, dsb-node02, dsb-ihs, dsb-db all ON. Mirrors Multi-Part Folder Detail row below. |
+| 02 | Application_Development | 🔓 In Progress | v12 (P01) | v13 (P01) | v12 (WAS SSL End-to-End) signed off 2026-10-09 — 36 test cases ([x] Critical + [x] High + [x] Medium pass), [x]/25 unit tests (TEST01). IHS plugin→WAS over HTTPS (plugin-key.kdb), SSL Repertoire DigiStackInternalSSL referenced by NodeDefaultSSLSettings + CellDefaultSSLSettings, mTLS on WAS→PostgreSQL hop (private CA digistack-ca, hostssl cert rules in pg_hba.conf, jdbc/BankDS ssl properties). Zero-downtime cert renewal (digistack-mtls-internal-hop.crt), CI01 §5.3 added. digistack-bank-v12.ear deployed. backupConfig: backup-v12-signoff.zip. Sprint 4 break: plugin KeyringLocation corrupted, diagnosed via http_plugin.log. Fault drill INC-v12-001: client key permissions on dsb-dmgr — member 1 lost DB connectivity, MTTD [x] / MTTR [x]. Next: v13 Sprint 1 (Reports & JVM Heap Tuning); v14 (Customer Onboarding & Registry-Based Login, formerly v12.5) follows v13. dsb-dmgr, dsb-node02, dsb-ihs, dsb-db all ON. Mirrors Multi-Part Folder Detail row below. |
 | 03 | Interview_Prep | ⏳ Not Started | — | Interview-1 (P03.1) | Not started — depends on P03 completion |
 | 04 | Observability | ⏳ Not Started | — | v31 (P04) | Not started — depends on P03 completion |
 | 05 | HA_DR | ⏳ Not Started | — | v36 (P05) | Not started — depends on P04 completion |
@@ -58,7 +58,7 @@ Once frozen, a folder is only reopened for a documented correction — never sil
 
 | Part | Status | Last Approved Version | Next Version |
 |---|---|---|---|
-| P01 — Foundation | 🔓 In Progress | v12 | v12.5 |
+| P01 — Foundation | 🔓 In Progress | v12 | v13 |
 | P02 — Middleware | ⏳ Not Started | — | v15 |
 | P03 — Banking Systems | ⏳ Not Started | — | v23 |
 
@@ -250,6 +250,10 @@ documentation corrected to reflect actual installed OS.
 
 ## Open Questions / Decisions Pending
 
+**Resolved — P01 renumbered, 2026-12-20.**
+
+v12.5 (Customer Onboarding & Registry-Based Login) is now v14. v14 (wsadmin Jython Toolkit & Troubleshooting) is now v14.5. v13 (Reports & JVM Heap Tuning) is unchanged. Prerequisites: v13 needs v12; v14 needs v13; v14.5 needs v14. EAR names: digistack-bank-v14.ear is the final P01 EAR (v14.5 adds no app functionality). Next to build: v13 Sprint 1. Older entries in this log that say "v12.5" mean the version now called v14. Files updated: P01_Foundation.md, P01_Sprint_Plan.md, CONTEXT_PACK.md, IDX_Master_Index.md, SESSION_STATE.md, this file.
+
 **Resolved — v12.5 (Customer Onboarding & Registry-Based Login) inserted, 2026-10-09.**
 
 Reason: the only customers are the seeded customer1 and admin1 (created by SeedUsers.java), and v10 registered roles and group bindings without making the container authenticate logins (Login.jsp posts to /Login, LoginServlet verifies the users-table hash). v12.5 adds an Administrator-only Onboard Customer screen, a Change Password screen, and moves authentication to the WAS registry via request.login(), with credentials held in the registry and the users table holding profile data only. Suffix-slot convention (like v4.5/v8.5/v14.5): no other version numbers changed. v13 prerequisite changed to "P01 v12.5 signed off". EAR name for this version: digistack-bank-v12.5.ear.
@@ -370,9 +374,8 @@ schedule; P01 v5 (WAS Clustering) continues uninterrupted.
 | 5. Loans section | In-page summary, omitted if no active loan | **P03 v30** |
 | 6. Last login timestamp | Persistent header, not just post-login flash | **P01 v2/v3 retrofit** |
 | 7. Frozen-account banner | Shown when `is_frozen` = true | **P01 v6 retrofit** |
-| 8. Notification bell | Withdraw email (v13) → extended to Fund Transfer (v15) | **P01 v13 / P02 v15** |
-| 9. Multi-account switcher | "Your Accounts" becomes a list once 2+ accounts possible | **P02 v15** |
-| 10. Download Statement link | Next to Recent Transactions, reuses v16's SOAP service | **P02 v16** |
+| 8. Multi-account switcher | "Your Accounts" becomes a list once 2+ accounts possible | **P02 v15** |
+| 9. Download Statement link | Next to Recent Transactions, reuses v16's SOAP service | **P02 v16** |
 
 No new backend logic introduced by any of these — all reuse data/events
 already produced by the version they're attached to. Per NDS01/Roadmap
@@ -530,5 +533,3 @@ first logged.
 
 
 ---
-
-*Re-upload this file (updated) alongside the MASTER INDEX and current Part file at the start of every new chat.*

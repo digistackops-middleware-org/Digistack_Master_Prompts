@@ -154,7 +154,7 @@ Consistent with this project's "commercial/heavier tooling = concept"
 pattern (PagerDuty/Opsgenie not stood up, ServiceNow already
 concept-level per P04 v35): on-call rotation is documented as a weekly
 rotation table per role (WAS Admin, DBA, MQ Admin) in SetupDoc format,
-using simple email/SMS escalation (reusing P01 v13's JNDI Mail Session
+using simple email/SMS escalation (once a mail session exists — none is built in P01 since the JavaMail version was removed 2026-12-19; mail
 plumbing) rather than a dedicated paging product. A working example
 rotation table is populated once P03.1 Interview-3's "typical week"
 runbook is produced, since that's the natural place a real on-call

@@ -1,4 +1,4 @@
-# P01 — Foundation: Consolidated Sprint Plan (Versions 1-4, 4.5, 5-8, 8.5, 9, 10-12, 12.5, 13-14)
+# P01 — Foundation: Consolidated Sprint Plan (Versions 1-4, 4.5, 5-8, 8.5, 9, 10-13, 14, 14.5)
 
 **Part:** P01 — Foundation
 **Status:** 🔓 In Progress — v1–v9 signed off (v1–v4.5 sign-off rows still to be back-filled in Progress_Log.md); next: v10 Sprint 1
@@ -1283,8 +1283,8 @@ correctness gap.
 **Business Scope:** One Transaction Report — multi-thousand synthetic rows, PDF/CSV dump. No Daily/Customer/Audit/Login variants.
 **WebSphere Focus:** JVM Heap Management, Heap Sizing, Large Report Generation, Thread Pool Tuning, Performance Monitoring, GC, Memory Analysis.
 **Expected Outcome:** Report generates without OOM on a large dataset; JVM heap tuned, improvement verified via before/after PMI/GC logs.
-**Prerequisites:** P01 v12.5 signed off.
-**Note:** v14 (wsadmin Jython Toolkit & Troubleshooting) follows; P01 consolidation is triggered after v14 sign-off.
+**Prerequisites:** P01 v12 signed off.
+**Note:** v14.5 (wsadmin Jython Toolkit & Troubleshooting) follows; P01 consolidation is triggered after v14.5 sign-off.
 
 ### Sprint 1
 **Goal:** Generate synthetic transaction data at scale.
@@ -1349,13 +1349,13 @@ correctness gap.
 **Business Scope:** One Administrator-only Onboard Customer screen, one Change Password screen, first Savings account opened at 0.00. No self-registration, no KYC, no welcome email.
 **WebSphere Focus:** Programmatic container authentication (`request.login`), identity provisioning to the file-based federated repository, Administrative Security in practice, role-protected servlets, wsadmin Jython, JDBC local transactions.
 **Expected Outcome:** Seeded and onboarded users authenticate through the registry; Administrator onboards a customer; customer is forced to change the temporary password at first login; `users` table holds no password data for onboarded customers.
-**Prerequisites:** P01 v12 signed off; v10 file registry operational with `Customer` and `Administrator` groups.
+**Prerequisites:** P01 v13 signed off; v10 file registry operational with `Customer` and `Administrator` groups.
 **Clarification:** v10 declared roles and bound them to groups, but `Login.jsp` still posted to `/Login` and `LoginServlet` verified the hash itself, so the container never authenticated the caller. This version closes that gap. Only Customer and Administrator roles exist until P03 v29 (Teller).
 
 ### Sprint 1
 **Goal:** Prove the prerequisites before changing any code.
 **WebSphere Admin:** Verify `customer1` and `admin1` exist in the file registry in the `Customer` and `Administrator` groups with their current passwords. Prove `request.login()` on WAS 9.0.5.28 with Administrative Security enabled using a one-off test. Decide the registry-write mechanism (service API vs wsadmin) and the service ID's minimum permission; test it by creating and deleting a throwaway user. Externalize service ID credentials (never hardcoded, same rule as v6 `freezeAccount.py`). Take `backupConfig` first.
-**Deliverables:** SetupDoc-v12.5.md decision section.
+**Deliverables:** SetupDoc-v14.md decision section.
 **Acceptance Criteria:** `request.login` succeeds for a valid user and fails for a wrong password; throwaway user created and deleted from the chosen mechanism; decisions recorded.
 
 ### Sprint 2
@@ -1375,39 +1375,38 @@ correctness gap.
 **Acceptance Criteria:** Customer-role direct URL access rejected (403 with message); unauthenticated access redirected to login; onboarded customer is forced to `/ChangePassword` and cannot reach Dashboard, Deposit or Withdraw until the password is changed.
 
 ### Sprint 5
-**Goal:** Package/deploy `digistack-bank-v12.5.ear`; validate end to end.
+**Goal:** Package/deploy `digistack-bank-v14.ear`; validate end to end.
 **WebSphere Admin:** Update `finalName` and the `application.xml` display-name, deploy to the cluster, run onboarding then first login on both members.
 **Acceptance Criteria:** Administrator onboards a customer; customer logs in with the temporary password, changes it, sees their account at balance 0.00; the onboarded user's `users` row has no hash or salt; v9 session survival and v11/v12 SSL path unchanged.
 
 ### Sprint 6
-**Goal:** Write and execute test cases for Version 12.5.
+**Goal:** Write and execute test cases for Version 14.
 **Learning Objective:** Test Case discipline (TCS01/TCS02).
-**Deliverables:** TestCases-v12.5.md (including TP01 Pipeline Results section).
-**WebSphere Admin:** Execute TP01_Test_Pipeline.md stages 1–5 (DEV → SIT → UAT → PRE-PROD → PROD) and record every stage in the "TP01 Pipeline Results — v12.5" table.
+**Deliverables:** TestCases-v14.md (including TP01 Pipeline Results section).
+**WebSphere Admin:** Execute TP01_Test_Pipeline.md stages 1–5 (DEV → SIT → UAT → PRE-PROD → PROD) and record every stage in the "TP01 Pipeline Results — v14" table.
 **Acceptance Criteria:** All Critical/High test cases pass per TCS01 §2.7; all TP01 pipeline stages Pass (Critical/High) per TP01 R3.
-**Enterprise Outcome:** Version 12.5 test coverage complete.
+**Enterprise Outcome:** Version 14 test coverage complete.
 
 ### Sprint 7
-**Goal:** Sign off Version 12.5.
+**Goal:** Sign off Version 14.
 **Learning Objective:** SetupDoc discipline (SDD01).
 **WebSphere Admin:** Capture backupConfig baseline; final smoke test.
-**Deliverables:** SetupDoc-v12.5.md.
+**Deliverables:** SetupDoc-v14.md.
 **Acceptance Criteria:** SetupDoc complete and followed start to finish; backupConfig captured; smoke test passes.
-**Enterprise Outcome:** Version 12.5 signed off.
+**Enterprise Outcome:** Version 14 signed off.
 
 ### Sprint 8
-**Goal:** Fault Injection + Incident Simulation for Version 12.5.
+**Goal:** Fault Injection + Incident Simulation for Version 14.
 **Learning Objective:** Real fault diagnosis against a live broken environment (PIS01/FIS01).
 **WebSphere Admin:** Phase 1 — inject a realistic fault tied to this version's topic (for example, remove an onboarded user from the registry while the `users` row remains). Phase 2 — incident ticket raised from real symptoms (customer reports "Invalid username or password"). Phase 3 — investigate live by comparing the registry with the `users` table, perform RCA, restore environment.
-**Deliverables:** FaultDrill-v12.5.md.
+**Deliverables:** FaultDrill-v14.md.
 **Acceptance Criteria:** Fault injected, incident raised, RCA completed, environment restored to known-good state.
-**Enterprise Outcome:** Version 12.5 fault drill complete. Non-gating — does not block sign-off.
+**Enterprise Outcome:** Version 14 fault drill complete. Non-gating — does not block sign-off.
 
-**Version 12.5 Deliverables:** `digistack-bank-v12.5.ear`, SetupDoc-v12.5.md, TestCases-v12.5.md, FaultDrill-v12.5.md, Flyway migration, `RegistryGateway`/`OnboardingService`, `createCustomerUser.py` (wsadmin break-glass path).
+**Version 14 Deliverables:** `digistack-bank-v14.ear`, SetupDoc-v14.md, TestCases-v14.md, FaultDrill-v14.md, Flyway migration, `RegistryGateway`/`OnboardingService`, `createCustomerUser.py` (wsadmin break-glass path).
 **Exit Criteria (target, not yet verified):** Container authenticates all logins via `request.login`; Administrator can onboard a customer; temporary password forced to change at first login; Customer cannot reach Onboard Customer; duplicate or failed onboarding leaves no partial state; Smoke passed; Fault drill complete (Sprint 8, non-gating).
 **Lessons Learned:** Credentials belong in the identity store, not application tables; two systems cannot share one commit, so failure handling must be designed.
 **Technical Debt:** File registry only — LDAP replaces `RegistryGateway` in P06 v42. Registry and database writes are not atomic (compensating delete only). `PasswordUtil.java` and the unused hash columns remain until cleanup. "Forgot Password?" remains unscoped.
-
 ---
 
 # Version 14.5 — wsadmin Jython Toolkit & Troubleshooting
@@ -1415,7 +1414,7 @@ correctness gap.
 ## Version Overview
 **Objective:** Build a reusable, properties-driven wsadmin Jython
 automation toolkit and prove diagnostic fluency (thread/heap dumps, log/
-trace, JVM tuning) against the existing v1–v13 deployment.
+trace, JVM tuning) against the existing v1–v14 deployment.
 **Business Scope:** Zero new functionality — pure ops/automation surface
 over the existing app.
 **WebSphere Focus:** AdminControl/AdminConfig/AdminApp/AdminTask,
@@ -1426,9 +1425,9 @@ comparison, WebContainer thread pool tuning.
 undeploy, pool changes, transaction timeout changes) driven entirely by
 an external properties file; one memory leak identified end-to-end; one
 OOM/thread-exhaustion scenario captured and resolved.
-**Prerequisites:** P01 v13 signed off (v8.5's transaction timeout settings
+**Prerequisites:** P01 v14 signed off (v8.5's transaction timeout settings
 are reused as one of the toolkit's scripted actions).
-**Note (moved 2026-09-30):** Relocated from v9.5 to v14 — v10–v13 are
+**Note (moved 2026-09-30):** Relocated from v9.5 to v14.5 — v10–v14 are
 configured manually first (Admin Console + single wsadmin commands); this
 version packages those known commands into automation. Sprint 5 reuses
 v13's heap/GC baselines instead of re-creating them.
@@ -1476,33 +1475,33 @@ WebContainer thread pool exhaustion and resolve via sizing.
 tuning; GC policy comparison documented.
 
 ### Sprint 6
-**Goal:** Write and execute test cases for Version 14.
-**Deliverables:** TestCases-v14.md (including TP01 Pipeline Results).
+**Goal:** Write and execute test cases for Version 14.5.
+**Deliverables:** TestCases-v14.5.md (including TP01 Pipeline Results).
 **WebSphere Admin:** Execute TP01_Test_Pipeline.md stages 1–5.
 **Acceptance Criteria:** All Critical/High test cases pass; all TP01
 stages Pass.
-**Enterprise Outcome:** Version 14 test coverage complete.
+**Enterprise Outcome:** Version 14.5 test coverage complete.
 
 ### Sprint 7
-**Goal:** Sign off Version 14.
+**Goal:** Sign off Version 14.5.
 **WebSphere Admin:** Capture backupConfig baseline; final smoke test.
-**Deliverables:** SetupDoc-v14.md, `wasOps.py` (committed toolkit).
+**Deliverables:** SetupDoc-v14.5.md, `wasOps.py` (committed toolkit).
 **Acceptance Criteria:** SetupDoc complete; toolkit runs clean against a
 second environment; smoke test passes.
-**Enterprise Outcome:** Version 14 signed off.
+**Enterprise Outcome:** Version 14.5 signed off.
 
 ### Sprint 8
 **Goal:** Fault Injection + Incident Simulation.
 **WebSphere Admin:** Phase 1 — inject an OOM or stuck-thread fault. Phase
 2 — incident ticket raised from real symptoms. Phase 3 — diagnose live
 using the toolkit and dump-analysis skills from Sprints 3–5, RCA, restore.
-**Deliverables:** FaultDrill-v14.md.
+**Deliverables:** FaultDrill-v14.5.md.
 **Acceptance Criteria:** Fault diagnosed using the toolkit itself (not ad
 hoc commands); RCA completed; environment restored.
-**Enterprise Outcome:** Version 14 fault drill complete. Non-gating.
+**Enterprise Outcome:** Version 14.5 fault drill complete. Non-gating.
 
-**Version 14 Deliverables:** `wasOps.py`, SetupDoc-v14.md,
-TestCases-v14.md, FaultDrill-v14.md.
+**Version 14.5 Deliverables:** `wasOps.py`, SetupDoc-v14.5.md,
+TestCases-v14.5.md, FaultDrill-v14.5.md.
 **Exit Criteria (target, not yet verified):** Toolkit functional and
 properties-driven; leak identified; OOM/thread exhaustion resolved; fault
 drill complete (non-gating).
@@ -1519,7 +1518,7 @@ reference for reading the dumps captured here.
 
 **Modules:** Home, Login/Logout, Balance, Deposit, Withdraw, Freeze/Unfreeze, one Transaction Report.
 
-**Infrastructure:** DMGR, Node, Cluster, DataSource, JNDI, IHS (incl. custom 404/500), SSL (end-to-end, mTLS on one hop), Security (roles/registry), JVM (heap-tuned), Reports, XA Transaction Service (2PC/recovery, tranlog — v8.5), wsadmin Jython Toolkit (wasOps.py, properties-driven — v14).
+**Infrastructure:** DMGR, Node, Cluster, DataSource, JNDI, IHS (incl. custom 404/500), SSL (end-to-end, mTLS on one hop), Security (roles/registry), JVM (heap-tuned), Reports, XA Transaction Service (2PC/recovery, tranlog — v8.5), wsadmin Jython Toolkit (wasOps.py, properties-driven — v14.5).
 
 **Technical Debt Plan (introduced and resolved within P01, per schedule):**
 | Debt Introduced At | Planned Resolution At | Item |
@@ -1542,4 +1541,4 @@ reference for reading the dumps captured here.
 
 *Second update (2026-07-28, same day, later): the project owner has now explicitly chosen 9.0.5.28 as the intended target package (STD v1.6, SOE01 v1.5, same day) ahead of Sprint 1 — a deliberate forward-looking decision, distinct from the earlier premature edit above (which falsely implied an install had already happened). The value above is updated to match, still explicitly marked "target/placeholder... to be confirmed during this Sprint" — Sprint 1's job is unchanged: provision the VM and validate the real install against this target.*
 
-*Renumbering note (2026-12-19): Original Version 13 (Notifications / JavaMail / JNDI Mail Session) was removed from P01. Former Version 14 (Reports & JVM Heap Tuning) is now Version 13; former Version 14.5 (wsadmin Jython Toolkit & Troubleshooting) is now Version 14. P01 now ends at v14.*
+*Renumbering note (2026-12-20): Original Version 13 (Notifications / JavaMail / JNDI Mail Session) was removed from P01 (2026-12-19). Then, on 2026-12-20, Version 12.5 (Customer Onboarding & Registry-Based Login) became Version 14, and Version 14 (wsadmin Jython Toolkit & Troubleshooting) became Version 14.5. Version 13 (Reports & JVM Heap Tuning) is unchanged. P01 now ends at v14.5.*

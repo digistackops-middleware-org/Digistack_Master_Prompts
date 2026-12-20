@@ -10,7 +10,7 @@ Title: Session State — Global Pointer
 
 Folder:   02_Application_Development/
 Part:     P01 — Foundation
-Version:     v12.5 — Customer Onboarding & Registry-Based Login
+Version:     v13 — Reports & JVM Heap Tuning
 Sprint:   Sprint 1
 Status:   NOT YET STARTED
 VM Status: dsb-dmgr ON | dsb-node02 ON | dsb-ihs ON | dsb-db ON
@@ -169,7 +169,7 @@ dsb-tomcat: OFF — powers on at P03 v26
 | 2026-10-07 | v11 signed off — SSL (HTTPS at the Web Tier) complete | P01 v12 Sprint 1 — not started |
 | 2026-10-09 | v12 signed off — WAS SSL Configuration (End-to-End) complete | P01 v13 Sprint 1 — not started |
 | 2026-10-09 | Roadmap updated — v12.5 (Customer Onboarding & Registry-Based Login) inserted between v12 and v13; v13 prerequisite changed to v12.5 | P01 v12.5 Sprint 1 — not started |
-| 2026-10-09 | Roadmap updated — v12.5 (Customer Onboarding & Registry-Based Login) inserted between v12 and v13; v13 prerequisite changed to v12.5 | P01 v12.5 Sprint 1 — not started |
+| 2026-12-20 | Roadmap renumbered — v12.5 (Customer Onboarding & Registry-Based Login) is now v14; v14 (wsadmin Jython Toolkit) is now v14.5; v13 (Reports & JVM Heap Tuning) unchanged and is next | P01 v13 Sprint 1 — not started |
 
 ---
 
@@ -183,4 +183,4 @@ At each version sign-off, change:
 - Add a row to the Pause/Resume Log
 - Add any new durable environment facts to "Environment Facts"
 
-Last Updated: 2026-10-09
+Last Updated: 2026-12-20

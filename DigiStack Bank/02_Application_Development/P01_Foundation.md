@@ -11,7 +11,7 @@ ARCH01
 
 
 Exports:
-Versions 1-4, 4.5, 5-8, 8.5, 9, 10-12, 12.5, 13-14 (17 versions total; v4.5 = Basic IHS Standalone Era; v8.5 = Transaction Service/XA Recovery; v12.5 = Customer Onboarding & Registry-Based Login; v14 = wsadmin Jython Toolkit & Troubleshooting)
+Versions 1-4, 4.5, 5-8, 8.5, 9, 10-13, 14, 14.5 (17 versions total; v4.5 = Basic IHS Standalone Era; v8.5 = Transaction Service/XA Recovery; v14 = Customer Onboarding & Registry-Based Login; v14.5 = wsadmin Jython Toolkit & Troubleshooting)
 First EAR deployment
 Login/session
 Basic transactions
@@ -69,10 +69,10 @@ Part-Start Architecture Diagram (generate first, before Version 1 work begins)
 --------------------------------------------------------------------------------
 Per 01_Architecture/README.md's Version-Start Diagram Check, generated once
 at the start of this Part — pruned to only the diagram files P01's versions
-(v1-v14, incl. v4.5 / v8.5 / v12.5 suffix slots) actually populate or extend. Files outside this tree stay
+(v1-v14.5, incl. v4.5 / v8.5 / v14.5 suffix slots) actually populate or extend. Files outside this tree stay
 untouched until a later Part's own start-of-Part diagram unlocks them.
 
-                 DIGISTACK BANK — P01 (v1-v14)
+                 DIGISTACK BANK — P01 (v1-v14.5)
                        |
        +---------------+---------------+
        |               |               |
@@ -107,14 +107,14 @@ untouched until a later Part's own start-of-Part diagram unlocks them.
        v
  06_Database_ER_Diagram.md
  (v1 app_config, v2 users,
-  v3 accounts, v6 is_frozen, v12.5 must_change_password —
+  v3 accounts, v6 is_frozen, v14 must_change_password —
   redrawn every schema change)
 
    SECURITY
        |
        v
  07_Security_Architecture.md
- (v10 roles/registry, v12.5 registry-based login,
+ (v10 roles/registry, v14 registry-based login,
   v11/v12 SSL/mTLS)
 
 Not in scope this Part: 05_MQ_Architecture.md (MQ doesn't exist until P02
@@ -308,7 +308,7 @@ reused by every later version. 100% admin-practice sprint, no feature work.
 Version 4.5 — Basic IHS Standalone Era
 -----------------------------------------
 (Suffix-slot version per the project's convention — does not renumber
-v5-v14. Deliberately placed between v4 and v5: v5 stands up the DMgr +
+v5-v14.5. Deliberately placed between v4 and v5: v5 stands up the DMgr +
 cluster, and IHS is practiced once against the standalone AppServer
 first, so the plugin's standalone-mode behavior is observed before
 cluster-mode routing replaces it.)
@@ -565,10 +565,10 @@ call (incl. v6 freezeAccount.py) then requires credentials — externalized,
 never hardcoded. "Forgot Password?" remains unscoped (see Progress_Log.md
 Open Questions); v10 does NOT build it unless explicitly scoped.
 
-Update (v12.5): as built, v10 registered the roles and group bindings, but
+Update (v14): as built, v10 registered the roles and group bindings, but
 Login.jsp still posted to /Login and LoginServlet still verified the hash
 in the `users` table, so the container never authenticated the caller.
-Version 12.5 closes this gap with request.login() against the registry.
+Version 14 closes this gap with request.login() against the registry.
 
 Roles Actually Built (clarification)
 -------------------------------------
@@ -606,8 +606,6 @@ SSL Troubleshooting.
 Sprint Deliverable: SSL enabled end-to-end (browser→IHS→plugin→AppServer→DB);
 mTLS configured on at least one internal hop; cert expiry/renewal process
 documented and tested once.
-
-
 
 Version 13 — Reports & JVM Heap Tuning
 -------------------------------------------
@@ -695,7 +693,7 @@ BOOLEAN NOT NULL DEFAULT FALSE; users.password_hash and
 users.password_salt become NULLable; account_number sequence
 (DSB + zero-padded number). No data changes to existing rows.
 
-Prerequisites (record in SetupDoc-v12.5.md): seeded customer1 and admin1
+Prerequisites (record in SetupDoc-v14.md): seeded customer1 and admin1
 exist in the WAS registry in the Customer and Administrator groups with
 their current passwords; request.login() proven on WAS 9.0.5.28 with
 Administrative Security enabled; registry-write mechanism (service API vs
@@ -726,7 +724,7 @@ WebSphere Topic: wsadmin scripting (AdminControl, AdminConfig, AdminApp,
 AdminTask), thread/heap dump analysis, log & trace subsystems, JVM tuning.
 
 Minimum App: Zero new functionality. All work targets the existing
-DigiStack deployment (V1–V13) as the automation and diagnostic surface.
+DigiStack deployment (V1–V14) as the automation and diagnostic surface.
 
 Topics Covered: wsadmin Jython fundamentals across all four Admin objects;
 properties-file-driven scripts (no hardcoded environment values); thread
@@ -754,31 +752,31 @@ captured dumps and GC log comparisons, not from memorized theory.
 
 Completion Checklist
 ------------------------
-□ Final P01 EAR (digistack-bank-v13.ear — v14 adds no app functionality) running as a single EAR on WAS ND (no split yet)
+□ Final P01 EAR (digistack-bank-v14.ear — v14.5 adds no app functionality) running as a single EAR on WAS ND (no split yet)
 □ PostgreSQL connected via managed JNDI DataSource, no hardcoded credentials
 □ 2-member cluster operational, session replication/failover tested
 □ IHS installed, fronting cluster via plugin-cfg.xml
 □ SSL/HTTPS end-to-end, mTLS on at least one hop
 □ Administrative security enabled — Customer/Administrator roles enforced
-□ Customer onboarding and registry-based login proven — request.login against the file registry; onboarded customer forced to change temporary password (v12.5)
+□ Customer onboarding and registry-based login proven — request.login against the file registry; onboarded customer forced to change temporary password (v14)
 □ DMgr + federated nodes operational, wsadmin fluency demonstrated
 □ Large report generates under tuned JVM heap without OOM
 □ XA transaction recovery proven — in-doubt transaction replayed correctly after server kill (v8.5)
-□ wsadmin Jython toolkit (wasOps.py) built and properties-driven; thread/heap dump analysis demonstrated (v14)
+□ wsadmin Jython toolkit (wasOps.py) built and properties-driven; thread/heap dump analysis demonstrated (v14.5)
 □ App itself stayed intentionally tiny — every other topic practiced on
   infrastructure around this same small app
 
 Application State After P01
 -------------------------------
 Modules: Home, Login/Logout, Balance, Deposit, Withdraw, Freeze/Unfreeze,
-Onboard Customer, Change Password (v12.5),
+Onboard Customer, Change Password (v14),
 one Transaction Report.
 
 Infrastructure: DMGR, Node, Cluster, DataSource, JNDI, IHS (incl. custom
 404/500), SSL (end-to-end, mTLS on one hop), Security (roles/registry), JVM
 (heap-tuned), Reports, XA Transaction Service
 (2PC/recovery, tranlog — v8.5), wsadmin Jython Toolkit (wasOps.py,
-properties-driven — v14).
+properties-driven — v14.5).
 
 Carried Forward to P02
 ---------------------------
@@ -787,9 +785,10 @@ becomes the foundation P02 builds JMS, Web Services, deeper
 security, monitoring, IBM MQ, and load balancing on top of — still one EAR
 until the CBS split in P03.
 
-Renumbering Note (2026-12-19)
+Renumbering Note (2026-12-20)
 ---------------------------------
 Original Version 13 (Notifications / JavaMail / JNDI Mail Session) was
-removed from P01. Former Version 14 (Reports & JVM Heap Tuning) is now
-Version 13; former Version 14.5 (wsadmin Jython Toolkit & Troubleshooting)
-is now Version 14. P01 now ends at v14.
+removed from P01 (2026-12-19). Then, on 2026-12-20: Version 12.5
+(Customer Onboarding & Registry-Based Login) became Version 14, and
+Version 14 (wsadmin Jython Toolkit & Troubleshooting) became Version 14.5.
+Version 13 (Reports & JVM Heap Tuning) is unchanged. P01 now ends at v14.5.

@@ -301,7 +301,7 @@ or ownership during a failure/drill." As of STD v1.9's PIS01 addendum,
 every version from P02 onward (v15-v78) runs a Sprint 7 incident-
 response drill — the condition is now met project-wide for these Parts,
 matching the standard their `.1` interview-book companions already met.
-P01 is unaffected (PIS01 doesn't apply retroactively to v1-v14).
+P01 is unaffected (PIS01 doesn't apply retroactively to v1-v14.5).
 
 Legacy "doc NN" Reference Map — Resolved (2026-07-22, updated
 2026-07-24 to remove superseded duplicate table)
